@@ -1,0 +1,6 @@
+{
+  "name": "Beehive Resort Wayanad",
+  "description": "Exclusive monsoon packages at Beehive Resort Wayanad with interactive pricing estimates, live weather radar, and guided booking options.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
