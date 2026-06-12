@@ -13,16 +13,13 @@ import {
 export function Calculator() {
   const [checkIn, setCheckIn] = useState('2026-06-05');
   const [checkOut, setCheckOut] = useState('2026-06-07');
-  const [adults, setAdults] = useState(2);
-  const [children, setChildren] = useState(0);
+  const [guests, setGuests] = useState(2);
 
   const [errorStatus, setErrorStatus] = useState<string | null>(null);
   const [dateWarning, setDateWarning] = useState<string | null>(null);
 
   // Offer criteria
   const pricePerNight = 3500;
-  const extraAdultPrice = 700;
-  const extraChildPrice = 600;
   const maxOccupancy = 4;
 
   const validStart = new Date('2026-06-01');
@@ -88,7 +85,6 @@ export function Calculator() {
   };
 
   const nights = getDaysCount(checkIn, checkOut);
-  const totalGuests = adults + children;
 
   // Real-time constraints check
   useEffect(() => {
@@ -108,31 +104,14 @@ export function Calculator() {
   }, [checkIn, checkOut, nights]);
 
   // Enforce Max Occupancy of 4 guests
-  const handleAdultsChange = (val: number) => {
-    if (val < 1) return;
-    if (val + children > maxOccupancy) {
-      const safeChildren = Math.max(0, maxOccupancy - val);
-      setChildren(safeChildren);
-    }
-    setAdults(val);
-  };
-
-  const handleChildrenChange = (val: number) => {
-    if (val < 0) return;
-    if (val + adults > maxOccupancy) {
-      const safeChildren = Math.max(0, maxOccupancy - adults);
-      setChildren(safeChildren);
-    } else {
-      setChildren(val);
+  const handleGuestsChange = (val: number) => {
+    if (val >= 1 && val <= maxOccupancy) {
+      setGuests(val);
     }
   };
 
-  // Base rate calculation
-  const baseRatesTotal = pricePerNight * nights;
-  const extraAdultsCount = Math.max(0, adults - 2);
-  const extraAdultsTotal = extraAdultsCount * extraAdultPrice * nights;
-  const childrenTotal = children * extraChildPrice * nights;
-  const grandTotal = baseRatesTotal + extraAdultsTotal + childrenTotal;
+  // Base rate calculation (flat rate per room, per night)
+  const grandTotal = pricePerNight * nights;
 
   // WhatsApp link helper with detailed professional query format
   const buildWhatsAppLink = () => {
@@ -143,8 +122,8 @@ export function Calculator() {
       `- *Check-In Date:* ${formattedIn}\n` +
       `- *Check-Out Date:* ${formattedOut}\n` +
       `- *Total Nights:* ${nights} Night(s)\n` +
-      `- *Travelers:* ${adults} Adult(s) ${children > 0 ? `, ${children} Child(ren)` : ''}\n` +
-      `- *Estimated Total Quote:* ₹${grandTotal.toLocaleString('en-IN')}\n\n` +
+      `- *Travelers:* ${guests} Guest(s)\n` +
+      `- *Estimated Total Quote:* ₹${grandTotal.toLocaleString('en-IN')} (Flat Room Rate: ₹3,500/night for up to 4 guests)\n\n` +
       `Please let me know if these stay dates are available. Thank you!`;
 
     return `https://wa.me/919656359111?text=${encodeURIComponent(message)}`;
@@ -235,62 +214,44 @@ export function Calculator() {
               <div className="space-y-4 pt-1">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-bold text-stone-500 uppercase tracking-wider">
-                    Accompanied Guests
+                    Rooms & Guests
                   </span>
                   <span className="text-[10px] font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full font-mono border border-emerald-100">
-                    {totalGuests} / {maxOccupancy} Suite Limit
+                    Up to {maxOccupancy} Guests Included
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  {/* Adults Selector */}
-                  <div className="bg-stone-50/70 p-4 rounded-xl border border-stone-150 flex items-center justify-between">
+                <div className="bg-stone-50/70 p-4 rounded-xl border border-stone-150 space-y-4">
+                  <div className="flex items-center justify-between">
                     <div className="text-left">
-                      <span className="text-xs font-bold text-stone-800 block">Adults</span>
-                      <span className="text-[10px] text-stone-400 font-light">Age 13 and above</span>
+                      <span className="text-xs font-bold text-stone-800 block">Single Room Booking</span>
+                      <span className="text-[10px] text-stone-400 font-light">Flat ₹3,500/night rate. Big or kids, no extra fee.</span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => handleAdultsChange(adults - 1)}
-                        disabled={adults <= 1}
-                        className="w-8 h-8 rounded-lg bg-white border border-stone-200 hover:border-stone-300 font-bold text-stone-700 hover:bg-stone-50 disabled:opacity-40 flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-emerald-605"
-                        aria-label="Decrease adults"
-                      >
-                        &ndash;
-                      </button>
-                      <span className="w-6 text-center font-mono font-bold text-xs text-stone-800 select-none">{adults}</span>
-                      <button
-                        onClick={() => handleAdultsChange(adults + 1)}
-                        disabled={totalGuests >= maxOccupancy}
-                        className="w-8 h-8 rounded-lg bg-white border border-stone-200 hover:border-stone-300 font-bold text-stone-700 hover:bg-stone-50 disabled:opacity-40 flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-emerald-605"
-                        aria-label="Increase adults"
-                      >
-                        +
-                      </button>
-                    </div>
+                    <span className="text-xs font-bold text-stone-600 bg-stone-200/50 px-2.5 py-1 rounded-md block shrink-0">
+                      1 Room
+                    </span>
                   </div>
 
-                  {/* Children Selector */}
-                  <div className="bg-stone-50/70 p-4 rounded-xl border border-stone-150 flex items-center justify-between">
+                  <div className="border-t border-stone-200/60 pt-3 flex items-center justify-between">
                     <div className="text-left">
-                      <span className="text-xs font-bold text-stone-800 block">Children</span>
-                      <span className="text-[10px] text-stone-400 font-light">Age 12 & under</span>
+                      <span className="text-xs font-bold text-stone-800 block">Total Guests per Room</span>
+                      <span className="text-[10px] text-stone-400 font-light">Adults / kids (maximum 4)</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <button
-                        onClick={() => handleChildrenChange(children - 1)}
-                        disabled={children <= 0}
-                        className="w-8 h-8 rounded-lg bg-white border border-stone-200 hover:border-stone-300 font-bold text-stone-700 hover:bg-stone-50 disabled:opacity-40 flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-emerald-605"
-                        aria-label="Decrease children"
+                        onClick={() => handleGuestsChange(guests - 1)}
+                        disabled={guests <= 1}
+                        className="w-8 h-8 rounded-lg bg-white border border-stone-200 hover:border-stone-300 font-bold text-stone-700 hover:bg-stone-50 disabled:opacity-40 flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-emerald-600"
+                        aria-label="Decrease guests"
                       >
                         &ndash;
                       </button>
-                      <span className="w-6 text-center font-mono font-bold text-xs text-stone-800 select-none">{children}</span>
+                      <span className="w-6 text-center font-mono font-bold text-xs text-stone-800 select-none">{guests}</span>
                       <button
-                        onClick={() => handleChildrenChange(children + 1)}
-                        disabled={totalGuests >= maxOccupancy}
-                        className="w-8 h-8 rounded-lg bg-white border border-stone-200 hover:border-stone-300 font-bold text-stone-700 hover:bg-stone-50 disabled:opacity-40 flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-emerald-605"
-                        aria-label="Increase children"
+                        onClick={() => handleGuestsChange(guests + 1)}
+                        disabled={guests >= maxOccupancy}
+                        className="w-8 h-8 rounded-lg bg-white border border-stone-200 hover:border-stone-300 font-bold text-stone-700 hover:bg-stone-50 disabled:opacity-40 flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-emerald-600"
+                        aria-label="Increase guests"
                       >
                         +
                       </button>
@@ -314,14 +275,14 @@ export function Calculator() {
                   Stay Invoice Summary
                 </span>
                 <span className="text-[9px] uppercase px-2 py-0.5 rounded-full bg-emerald-900 border border-emerald-800 text-emerald-300 font-bold font-mono">
-                  Est. Base Quote
+                  Flat Room Rate
                 </span>
               </div>
 
               {/* Package breakdowns */}
               <div className="space-y-3.5 text-xs text-stone-200 border-b border-white/10 pb-4.5">
                 <div className="flex justify-between items-center">
-                  <span className="font-light text-stone-300">Room Base Price</span>
+                  <span className="font-light text-stone-300">Room Fix Price</span>
                   <span className="text-white font-semibold">₹3,500 <span className="text-[10px] text-stone-400 font-light">/ Night</span></span>
                 </div>
                 <div className="flex justify-between items-center">
@@ -330,30 +291,20 @@ export function Calculator() {
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="font-light text-stone-300">Selected Occupancy</span>
-                  <span className="text-white font-semibold">{adults} Adult(s) {children > 0 ? `, ${children} Child` : ''}</span>
+                  <span className="text-white font-semibold">{guests} Person(s)</span>
                 </div>
               </div>
 
               {/* Exact Line Breakdown details */}
               <div className="space-y-2.5 text-[11px] text-stone-400 font-sans border-b border-white/10 pb-4.5">
                 <div className="flex justify-between items-center">
-                  <span className="font-light">Base stay total:</span>
-                  <span className="font-mono text-stone-250">₹{(3500 * nights).toLocaleString('en-IN')}</span>
+                  <span className="font-light">Room Stay Total:</span>
+                  <span className="font-mono text-stone-200">₹{(3500 * nights).toLocaleString('en-IN')}</span>
                 </div>
-
-                {adults > 2 && (
-                  <div className="flex justify-between items-center">
-                    <span className="font-light">Extra Adult (₹700 &times; {adults - 2}):</span>
-                    <span className="font-mono text-emerald-300">+₹{((adults - 2) * extraAdultPrice * nights).toLocaleString('en-IN')}</span>
-                  </div>
-                )}
-
-                {children > 0 && (
-                  <div className="flex justify-between items-center">
-                    <span className="font-light">Child guest fee (₹600 &times; {children}):</span>
-                    <span className="font-mono text-emerald-300">+₹{(children * extraChildPrice * nights).toLocaleString('en-IN')}</span>
-                  </div>
-                )}
+                <div className="flex justify-between items-center">
+                  <span className="font-light">Extra Guest Charges:</span>
+                  <span className="font-mono text-emerald-350">₹0 <span className="text-[9px] text-stone-500 font-light font-sans">(Included)</span></span>
+                </div>
               </div>
 
               {/* Grand total query */}
